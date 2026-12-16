@@ -6,6 +6,10 @@ organized by store (Whole Foods · Farmers Market · Indian Store), simple pantr
 tracking, Instagram recipe bookmarking, vacation-aware replanning, and
 Claude-powered "surprise us" suggestions.
 
+> 📌 **Picking this up / continuing on another account?** Start with
+> [HANDOFF.md](HANDOFF.md) — current state, the push/deploy setup, and how to
+> point the app's AI at a different Anthropic account.
+
 ## How it works
 
 - **Dual-diet dinners** — every dinner has a vegetarian base (Aish) plus an
