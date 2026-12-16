@@ -40,23 +40,41 @@ export async function checkAndCountApiCall(): Promise<void> {
   }
 }
 
+export type ImageInput = {
+  /** Raw base64 (no data: prefix). */
+  data: string;
+  mediaType: "image/jpeg" | "image/png" | "image/webp" | "image/gif";
+};
+
 /**
  * One structured-output call. The caller supplies the Zod schema; the SDK
  * validates the response against it (client.messages.parse retries schema
  * plumbing internally; we add one semantic retry at the planner level).
+ *
+ * Pass `images` to send one or more photos alongside the prompt (vision).
  */
 export async function structuredCall<T extends z.ZodType>(opts: {
   system: string;
   user: string;
   schema: T;
+  images?: ImageInput[];
   maxTokens?: number;
 }): Promise<z.infer<T>> {
   await checkAndCountApiCall();
+  const content: Anthropic.ContentBlockParam[] = [
+    ...(opts.images ?? []).map(
+      (img): Anthropic.ImageBlockParam => ({
+        type: "image",
+        source: { type: "base64", media_type: img.mediaType, data: img.data },
+      }),
+    ),
+    { type: "text", text: opts.user },
+  ];
   const response = await client().messages.parse({
     model: CLAUDE_MODEL,
     max_tokens: opts.maxTokens ?? 16000,
     system: opts.system,
-    messages: [{ role: "user", content: opts.user }],
+    messages: [{ role: "user", content }],
     output_config: {
       format: zodOutputFormat(opts.schema),
     },

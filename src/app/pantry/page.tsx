@@ -8,6 +8,7 @@ import { addDays, mondayOf, todayString } from "@/lib/dates";
 import type { GroceryItem, PantryItem } from "@/lib/types";
 import { STORE_LABELS } from "@/lib/types";
 import { VoiceBar } from "@/components/VoiceBar";
+import { PhotoScanBar } from "@/components/PhotoScanBar";
 
 const NEXT_STATE: Record<string, "have" | "low" | "out"> = {
   have: "low",
@@ -108,6 +109,10 @@ export default function PantryPage() {
         parsePath="/api/pantry/command"
         applyPath="/api/pantry/command/apply"
         emptyMessage="I couldn't turn that into any pantry changes — try naming items with “bought”, “low on”, or “out of”."
+        onApplied={() => qc.invalidateQueries({ queryKey: ["pantry"] })}
+      />
+
+      <PhotoScanBar
         onApplied={() => qc.invalidateQueries({ queryKey: ["pantry"] })}
       />
 
